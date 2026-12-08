@@ -26,13 +26,13 @@ Entre **2016 e 2026**, a plataforma ingeriu e auditou **1.727.153 ocorrências**
 ## 🖼️ Visão Geral do Painel (*One Click Away*)
 
 ### Visão Executiva, KPIs YoY e Projeção Mensal (Holt-Winters)
-[docs/assets/01_visao_executiva.png]
+![Visão Executiva SAMU-192](docs/assets/01_visao_executiva.png)
 
 ### Padrões, Segmentação Operacional e Associação (V de Cramér)
-[docs/assets/02_previsao_e_padroes.png]
+![Previsão e Padrões SAMU-192](docs/assets/02_previsao_e_padroes.png)
 
 ### Governança de Dados, Linhagem End-to-End e DAMA-DMBOK
-[docs/assets/03_governanca_linhagem.png]
+![Governança e Linhagem SAMU-192](docs/assets/03_governanca_linhagem.png)
 
 ---
 
