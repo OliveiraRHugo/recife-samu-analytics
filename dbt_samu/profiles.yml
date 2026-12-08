@@ -1,0 +1,7 @@
+samu_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "data/samu_analytics.duckdb"
+      threads: 4

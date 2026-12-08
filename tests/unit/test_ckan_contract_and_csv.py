@@ -67,3 +67,17 @@ def test_csv_parser_handles_semicolon_and_latin1() -> None:
     rows = parse_csv_rows(text)
 
     assert rows == [{"bairro": "Boa Viagem", "tipo_ocorrencia": "Clínico"}]
+
+
+def test_table_names_do_not_collide_for_long_similar_titles() -> None:
+    from samu_platform.adapters.dlt_bronze import sanitize_table_name
+    from samu_platform.domain.models import SamuResource
+
+    r1 = SamuResource(
+        "d1", "Serviço SAMU 2024", "aaaa1111-0000", "ocorrencias", "CSV", "https://x/1"
+    )
+    r2 = SamuResource(
+        "d2", "Serviço SAMU 2025", "bbbb2222-0000", "ocorrencias", "CSV", "https://x/2"
+    )
+
+    assert sanitize_table_name(r1) != sanitize_table_name(r2)

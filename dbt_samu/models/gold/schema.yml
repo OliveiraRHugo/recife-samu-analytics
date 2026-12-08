@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: mart_samu_mensal_bairro
+    description: "Visão executiva mensal de ocorrências por município e bairro."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: mes_referencia
+        data_type: date
+        tests:
+          - not_null
+      - name: municipio
+        data_type: varchar
+        tests:
+          - not_null
+      - name: bairro
+        data_type: varchar
+        tests:
+          - not_null
+      - name: total_ocorrencias
+        data_type: bigint
+        tests:
+          - not_null
+      - name: idade_media_anos
+        data_type: double
+
+  - name: mart_samu_desfecho_tipo
+    description: "Distribuição mensal por tipo de ocorrência, desfecho e sexo."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: mes_referencia
+        data_type: date
+        tests:
+          - not_null
+      - name: tipo_ocorrencia
+        data_type: varchar
+        tests:
+          - not_null
+      - name: motivo_desfecho
+        data_type: varchar
+        tests:
+          - not_null
+      - name: sexo
+        data_type: varchar
+        tests:
+          - not_null
+      - name: total_ocorrencias
+        data_type: bigint
+        tests:
+          - not_null

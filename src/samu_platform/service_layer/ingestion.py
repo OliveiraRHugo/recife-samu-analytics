@@ -46,20 +46,24 @@ def run_monthly_bronze_sync(
     writer: BronzeWriter,
 ) -> IngestionSummary:
     resources = catalog.list_samu_resources()
+    total = len(resources)
     decisions: list[IngestionDecision] = []
     ingested = 0
     skipped = 0
     rows_written = 0
 
-    for res in resources:
+    for idx, res in enumerate(resources, start=1):
         previous = state_store.get(res.resource_id)
         decision = evaluate_resource(res, previous)
         decisions.append(decision)
 
+        label = f"[{idx}/{total}] {res.dataset_title} ({res.resource_format})"
         if decision.action == "skip_unchanged":
             skipped += 1
+            print(f"SKIP {label}", flush=True)
             continue
 
+        print(f"INGEST {label}...", flush=True)
         written = writer.write_resource(res)
         rows_written += written
         ingested += 1
@@ -72,9 +76,10 @@ def run_monthly_bronze_sync(
                 ingested_at=datetime.now(UTC).isoformat(),
             )
         )
+        print(f"OK {label} -> {written} linhas gravadas", flush=True)
 
     return IngestionSummary(
-        checked=len(resources),
+        checked=total,
         ingested=ingested,
         skipped=skipped,
         rows_written=rows_written,

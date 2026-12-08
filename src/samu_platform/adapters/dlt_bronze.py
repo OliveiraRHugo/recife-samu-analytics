@@ -40,13 +40,15 @@ def parse_csv_rows(text: str) -> list[dict[str, str]]:
     ]
 
 
-def sanitize_table_name(raw_name: str) -> str:
-    normalized = re.sub(r"[^a-zA-Z0-9]+", "_", raw_name.lower()).strip("_")
-    return f"samu_{normalized[:45]}" if normalized else "samu_resource"
+def sanitize_table_name(resource: SamuResource) -> str:
+    short_id = re.sub(r"[^a-zA-Z0-9]", "", resource.resource_id.lower())[:8]
+    fmt = resource.resource_format.lower()
+    suffix = re.sub(r"[^a-zA-Z0-9]+", "_", resource.resource_name.lower()).strip("_")[:24]
+    return f"samu_{fmt}_{suffix}_{short_id}"
 
 
 class DltBronzeWriter:
-    def __init__(self, bronze_dir: Path, timeout_seconds: float = 60.0) -> None:
+    def __init__(self, bronze_dir: Path, timeout_seconds: float = 120.0) -> None:
         self._bronze_dir = bronze_dir
         self._timeout = timeout_seconds
 
@@ -70,17 +72,21 @@ class DltBronzeWriter:
             return 0
 
         ingested_at = datetime.now(UTC).isoformat()
-        table_name = sanitize_table_name(f"{resource.dataset_title}_{resource.resource_name}")
+        table_name = sanitize_table_name(resource)
+        batch_size = 10_000
 
         @dlt.resource(name=table_name, write_disposition="replace")
-        def samu_rows() -> Iterator[dict[str, object]]:
-            for row in rows:
-                yield {
-                    **row,
-                    "_source_resource_id": resource.resource_id,
-                    "_source_dataset_title": resource.dataset_title,
-                    "_ingested_at": ingested_at,
-                }
+        def samu_rows() -> Iterator[list[dict[str, object]]]:
+            for i in range(0, len(rows), batch_size):
+                yield [
+                    {
+                        **row,
+                        "_source_resource_id": resource.resource_id,
+                        "_source_dataset_title": resource.dataset_title,
+                        "_ingested_at": ingested_at,
+                    }
+                    for row in rows[i : i + batch_size]
+                ]
 
         pipeline = dlt.pipeline(
             pipeline_name="samu_recife_bronze",

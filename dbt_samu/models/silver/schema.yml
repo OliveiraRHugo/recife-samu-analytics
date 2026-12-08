@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_samu_ocorrencias
+    description: "Camada Silver padronizada de ocorrências do SAMU-192 Recife (sem PII de endereço)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: ocorrencia_sk
+        data_type: varchar
+        tests:
+          - not_null
+      - name: data_ocorrencia
+        data_type: date
+        tests:
+          - not_null
+      - name: mes_referencia
+        data_type: date
+        tests:
+          - not_null
+      - name: hora_minuto
+        data_type: varchar
+      - name: municipio
+        data_type: varchar
+        tests:
+          - not_null
+      - name: bairro
+        data_type: varchar
+        tests:
+          - not_null
+      - name: origem_chamado
+        data_type: varchar
+        tests:
+          - not_null
+      - name: tipo_ocorrencia
+        data_type: varchar
+        tests:
+          - not_null
+      - name: subtipo_ocorrencia
+        data_type: varchar
+        tests:
+          - not_null
+      - name: sexo
+        data_type: varchar
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["MASCULINO", "FEMININO", "NAO INFORMADO"]
+      - name: idade_anos
+        data_type: integer
+      - name: motivo_finalizacao
+        data_type: varchar
+        tests:
+          - not_null
+      - name: motivo_desfecho
+        data_type: varchar
+        tests:
+          - not_null
+      - name: source_resource_id
+        data_type: varchar
+        tests:
+          - not_null
+      - name: source_dataset_title
+        data_type: varchar
+        tests:
+          - not_null
+      - name: ingested_at
+        data_type: timestamp
