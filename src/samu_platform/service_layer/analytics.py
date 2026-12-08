@@ -78,7 +78,7 @@ def _linear_projection(values: np.ndarray, horizon: int) -> np.ndarray:
         return np.full(horizon, float(values[-1]) if len(values) else 0.0)
     slope, intercept = np.polyfit(x, values, 1)
     future_x = np.arange(len(values), len(values) + horizon, dtype=float)
-    return np.maximum(slope * future_x + intercept, 0.0)
+    return np.asarray(np.maximum(slope * future_x + intercept, 0.0), dtype=float)
 
 
 def compute_contingency_cramers_v(

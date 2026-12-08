@@ -1,6 +1,54 @@
 {
-  "generated_at": "2026-12-08T15:29:40.952921+00:00",
+  "generated_at": "2026-12-08T15:31:46.875658+00:00",
   "bronze_resources_tracked": 20,
+  "governance_roles": [
+    {
+      "papel": "Data Owner",
+      "responsavel": "Secretaria de Saúde da Prefeitura do Recife (Origem)",
+      "contato": "ouvidoria@recife.pe.gov.br",
+      "responsabilidade": "Define regras de negócio, políticas de acesso, sensibilidade e SLA."
+    },
+    {
+      "papel": "Data Steward",
+      "responsavel": "Hugo Roberto de Oliveira",
+      "contato": "oliveira.r.hugo@outlook.com",
+      "responsabilidade": "Mantém o glossário, monitora Data Quality (dbt), contratos e desvios."
+    },
+    {
+      "papel": "Data Custodian / Engineer",
+      "responsavel": "Hugo Roberto de Oliveira (Analytics Engineering)",
+      "contato": "oliveira.r.hugo@outlook.com",
+      "responsabilidade": "Opera pipelines (dlt, DuckDB, Airflow), idempotência, segurança e linhagem."
+    },
+    {
+      "papel": "DPO / Encarregado",
+      "responsavel": "Encarregado pelo Tratamento de Dados (Prefeitura do Recife)",
+      "contato": "ouvidoria@recife.pe.gov.br",
+      "responsabilidade": "Audita conformidade LGPD/ECA, minimização de PII e anonimização."
+    }
+  ],
+  "legal_framework": [
+    {
+      "norma": "LGPD (Lei nº 13.709/2018)",
+      "artigos": "Art. 5º II; Art. 6º III; Art. 12; Art. 14",
+      "aplicacao": "Dados de saúde são sensíveis; aplicamos minimização removendo `endereco` na Silver e preservando apenas dados anonimizados (incl. 00-17 ANOS)."
+    },
+    {
+      "norma": "ECA (Lei nº 8.069/1990)",
+      "artigos": "Art. 17",
+      "aplicacao": "Assegura inviolabilidade da identidade e privacidade de crianças e adolescentes, reforçando o mascaramento na faixa 00-17 ANOS."
+    },
+    {
+      "norma": "LAI (Lei nº 12.527/2011)",
+      "artigos": "Art. 8º; Art. 31",
+      "aplicacao": "Fundamenta a transparência ativa dos Dados Abertos do Recife (Art. 8º) equilibrada pela proteção da vida privada (Art. 31)."
+    },
+    {
+      "norma": "Marco Civil da Internet (Lei nº 12.965/2014)",
+      "artigos": "Art. 3º II e III; Art. 7º I",
+      "aplicacao": "Estabelece a proteção da privacidade e dos dados pessoais no consumo, transporte (HTTPS) e publicação digital das informações."
+    }
+  ],
   "models": [
     {
       "name": "mart_samu_analitico",

@@ -1,10 +1,27 @@
 # Catálogo de Dados — Plataforma SAMU-192 Recife
 
-- **Gerado automaticamente em:** 2026-12-08 15:29 UTC
-- **Owner:** Analytics Engineering & Data Governance
+- **Gerado automaticamente em:** 2026-12-08 15:31 UTC
 - **SLA (RNF-04):** Mensal (último dia do mês, 00:00 UTC, idempotente/no-op)
 - **Recursos monitorados na Bronze (CKAN):** 20
 - **Privacidade (LGPD):** Coluna `endereco` excluída na camada Silver.
+
+## Papéis de Governança (DAMA-DMBOK)
+
+| Papel | Responsável | Contato | Responsabilidade Principal |
+| :--- | :--- | :--- | :--- |
+| **Data Owner** | Secretaria de Saúde da Prefeitura do Recife (Origem) | `ouvidoria@recife.pe.gov.br` | Define regras de negócio, políticas de acesso, sensibilidade e SLA. |
+| **Data Steward** | Hugo Roberto de Oliveira | `oliveira.r.hugo@outlook.com` | Mantém o glossário, monitora Data Quality (dbt), contratos e desvios. |
+| **Data Custodian / Engineer** | Hugo Roberto de Oliveira (Analytics Engineering) | `oliveira.r.hugo@outlook.com` | Opera pipelines (dlt, DuckDB, Airflow), idempotência, segurança e linhagem. |
+| **DPO / Encarregado** | Encarregado pelo Tratamento de Dados (Prefeitura do Recife) | `ouvidoria@recife.pe.gov.br` | Audita conformidade LGPD/ECA, minimização de PII e anonimização. |
+
+## Marco Legal e Regulatório
+
+| Legislação | Artigos de Referência | Aplicação no Projeto |
+| :--- | :--- | :--- |
+| **LGPD (Lei nº 13.709/2018)** | Art. 5º II; Art. 6º III; Art. 12; Art. 14 | Dados de saúde são sensíveis; aplicamos minimização removendo `endereco` na Silver e preservando apenas dados anonimizados (incl. 00-17 ANOS). |
+| **ECA (Lei nº 8.069/1990)** | Art. 17 | Assegura inviolabilidade da identidade e privacidade de crianças e adolescentes, reforçando o mascaramento na faixa 00-17 ANOS. |
+| **LAI (Lei nº 12.527/2011)** | Art. 8º; Art. 31 | Fundamenta a transparência ativa dos Dados Abertos do Recife (Art. 8º) equilibrada pela proteção da vida privada (Art. 31). |
+| **Marco Civil da Internet (Lei nº 12.965/2014)** | Art. 3º II e III; Art. 7º I | Estabelece a proteção da privacidade e dos dados pessoais no consumo, transporte (HTTPS) e publicação digital das informações. |
 
 ## `mart_samu_analitico` (Camada `gold`)
 
