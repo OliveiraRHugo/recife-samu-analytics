@@ -2,16 +2,17 @@ version: 2
 
 models:
   - name: stg_samu_ocorrencias
-    description: "Camada Silver padronizada de ocorrências do SAMU-192 Recife (sem PII de endereço)."
+    description: "Camada Silver padronizada, deduplicada e auditável de ocorrências do SAMU-192 Recife (sem PII de endereço)."
     config:
       contract:
         enforced: true
     columns:
       - name: ocorrencia_sk
         data_type: varchar
-        description: "Chave substituta MD5 gerada a partir de recurso, data, hora, bairro, tipo, subtipo e idade."
+        description: "Chave substituta MD5 única após deduplicação via QUALIFY row_number()."
         tests:
           - not_null
+          - unique
       - name: data_ocorrencia
         data_type: date
         description: "Data oficial do chamado convertida com TRY_CAST (linhas sem data válida são descartadas)."
@@ -40,9 +41,14 @@ models:
         description: "Canal/origem da solicitação (ex.: TELEFONE 192, RESIDENCIA, VIA PUBLICA)."
         tests:
           - not_null
+      - name: tipo_ocorrencia_raw
+        data_type: varchar
+        description: "Auditoria: grafia original do tipo de ocorrência preservada da fonte CKAN."
+        tests:
+          - not_null
       - name: tipo_ocorrencia
         data_type: varchar
-        description: "Categoria clínica ou traumática principal (ex.: CARDIOLOGICA, CAUSAS EXTERNAS, RESPIRATORIA)."
+        description: "Categoria clínica/traumática padronizada (unifica EXTERNA->CAUSAS EXTERNAS e GERAIS/OUTROS->GERAIS)."
         tests:
           - not_null
       - name: subtipo_ocorrencia
@@ -66,9 +72,14 @@ models:
         description: "Motivo operacional de encerramento do chamado na central de regulação."
         tests:
           - not_null
+      - name: motivo_desfecho_raw
+        data_type: varchar
+        description: "Auditoria: grafia original do desfecho preservada da fonte CKAN (inclui variantes sem acento)."
+        tests:
+          - not_null
       - name: motivo_desfecho
         data_type: varchar
-        description: "Desfecho clínico/operacional (ex.: REMOCAO, ORIENTACAO, CANCELADO, OBITO)."
+        description: "Desfecho clínico/operacional padronizado (unifica as 3 grafias de conclusão com êxito)."
         tests:
           - not_null
       - name: source_resource_id

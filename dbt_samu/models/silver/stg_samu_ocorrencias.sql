@@ -34,7 +34,14 @@ cleaned as (
         coalesce(upper(nullif(trim(cast(bairro as varchar)), '')), 'NAO INFORMADO') as bairro,
 
         coalesce(upper(nullif(trim(cast(origem_chamado as varchar)), '')), 'NAO INFORMADO') as origem_chamado,
-        coalesce(upper(nullif(trim(cast(tipo as varchar)), '')), 'NAO INFORMADO') as tipo_ocorrencia,
+
+        coalesce(upper(nullif(trim(cast(tipo as varchar)), '')), 'NAO INFORMADO') as tipo_ocorrencia_raw,
+        case
+            when upper(trim(cast(tipo as varchar))) in ('EXTERNA', 'CAUSAS EXTERNAS') then 'CAUSAS EXTERNAS'
+            when upper(trim(cast(tipo as varchar))) in ('GERAIS', 'GERAIS/OUTROS') then 'GERAIS'
+            else coalesce(upper(nullif(trim(cast(tipo as varchar)), '')), 'NAO INFORMADO')
+        end as tipo_ocorrencia,
+
         coalesce(upper(nullif(trim(cast(subtipo as varchar)), '')), 'NAO INFORMADO') as subtipo_ocorrencia,
 
         case
@@ -50,7 +57,13 @@ cleaned as (
         end as idade_anos,
 
         coalesce(upper(nullif(trim(cast(motivo_finalizacao as varchar)), '')), 'NAO INFORMADO') as motivo_finalizacao,
-        coalesce(upper(nullif(trim(cast(motivo_desfecho as varchar)), '')), 'NAO INFORMADO') as motivo_desfecho,
+
+        coalesce(upper(nullif(trim(cast(motivo_desfecho as varchar)), '')), 'NAO INFORMADO') as motivo_desfecho_raw,
+        case
+            when upper(trim(cast(motivo_desfecho as varchar))) like '%CONCLU%XITO%'
+            then 'OCORRENCIA CONCLUIDA COM EXITO'
+            else coalesce(upper(nullif(trim(cast(motivo_desfecho as varchar)), '')), 'NAO INFORMADO')
+        end as motivo_desfecho,
 
         cast(_source_resource_id as varchar) as source_resource_id,
         cast(_source_dataset_title as varchar) as source_dataset_title,
@@ -58,6 +71,7 @@ cleaned as (
 
     from bronze_raw
     where try_cast(data as date) is not null
+    qualify row_number() over (partition by ocorrencia_sk order by ingested_at desc) = 1
 )
 
 select * from cleaned

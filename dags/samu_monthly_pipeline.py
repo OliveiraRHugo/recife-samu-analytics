@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from airflow import DAG
 from airflow.operators.bash import BashOperator
@@ -30,7 +29,8 @@ def _run_bronze_sync() -> int:
 
 def _should_run_transformations(ti: object) -> bool:
     ingested_count = int(ti.xcom_pull(task_ids="sync_bronze_ckan") or 0)  # type: ignore[attr-defined]
-    gold_exists = Path("data/gold/mart_samu_mensal_bairro.parquet").exists()
+    gold_path = Settings().bronze_dir.parent / "gold" / "mart_samu_mensal_bairro.parquet"
+    gold_exists = gold_path.exists()
     return ingested_count > 0 or not gold_exists
 
 

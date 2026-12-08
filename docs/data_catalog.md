@@ -1,6 +1,6 @@
 # Catálogo de Dados — Plataforma SAMU-192 Recife
 
-- **Gerado automaticamente em:** 2026-12-08 15:31 UTC
+- **Gerado automaticamente em:** 2026-12-08 16:49 UTC
 - **SLA (RNF-04):** Mensal (último dia do mês, 00:00 UTC, idempotente/no-op)
 - **Recursos monitorados na Bronze (CKAN):** 20
 - **Privacidade (LGPD):** Coluna `endereco` excluída na camada Silver.
@@ -76,26 +76,28 @@
 
 ## `stg_samu_ocorrencias` (Camada `silver`)
 
-- **Descrição:** Camada Silver padronizada de ocorrências do SAMU-192 Recife (sem PII de endereço).
+- **Descrição:** Camada Silver padronizada, deduplicada e auditável de ocorrências do SAMU-192 Recife (sem PII de endereço).
 - **Data Contract:** Ativo (`enforced: true`)
 - **Linhagem (Upstream):** Bronze Parquet (`dlt`)
 - **Política PII:** Sem PII direta (endereco removido na camada Silver - LGPD)
 
 | Coluna | Tipo Contratado | Descrição |
 | :--- | :--- | :--- |
-| `ocorrencia_sk` | `varchar` | Chave substituta MD5 gerada a partir de recurso, data, hora, bairro, tipo, subtipo e idade. |
+| `ocorrencia_sk` | `varchar` | Chave substituta MD5 única após deduplicação via QUALIFY row_number(). |
 | `data_ocorrencia` | `date` | Data oficial do chamado convertida com TRY_CAST (linhas sem data válida são descartadas). |
 | `mes_referencia` | `date` | Primeiro dia do mês da ocorrência (YYYY-MM-01) para agregações temporais. |
 | `hora_minuto` | `varchar` | Horário do chamado no formato HH:MM (pode ser nulo quando ausente na origem). |
 | `municipio` | `varchar` | Município padronizado em maiúsculas; valores ausentes recebem 'NAO INFORMADO'. |
 | `bairro` | `varchar` | Bairro padronizado em maiúsculas (granularidade máxima preservada pela política LGPD). |
 | `origem_chamado` | `varchar` | Canal/origem da solicitação (ex.: TELEFONE 192, RESIDENCIA, VIA PUBLICA). |
-| `tipo_ocorrencia` | `varchar` | Categoria clínica ou traumática principal (ex.: CARDIOLOGICA, CAUSAS EXTERNAS, RESPIRATORIA). |
+| `tipo_ocorrencia_raw` | `varchar` | Auditoria: grafia original do tipo de ocorrência preservada da fonte CKAN. |
+| `tipo_ocorrencia` | `varchar` | Categoria clínica/traumática padronizada (unifica EXTERNA->CAUSAS EXTERNAS e GERAIS/OUTROS->GERAIS). |
 | `subtipo_ocorrencia` | `varchar` | Subcategoria detalhada da ocorrência conforme classificação médica do SAMU. |
 | `sexo` | `varchar` | Sexo padronizado do paciente. Valores permitidos: MASCULINO, FEMININO, NAO INFORMADO. |
 | `idade_anos` | `integer` | Idade validada entre 0 e 120 anos (valores fora da faixa são convertidos para NULL). |
 | `motivo_finalizacao` | `varchar` | Motivo operacional de encerramento do chamado na central de regulação. |
-| `motivo_desfecho` | `varchar` | Desfecho clínico/operacional (ex.: REMOCAO, ORIENTACAO, CANCELADO, OBITO). |
+| `motivo_desfecho_raw` | `varchar` | Auditoria: grafia original do desfecho preservada da fonte CKAN (inclui variantes sem acento). |
+| `motivo_desfecho` | `varchar` | Desfecho clínico/operacional padronizado (unifica as 3 grafias de conclusão com êxito). |
 | `source_resource_id` | `varchar` | Linhagem: UUID do recurso CSV original no Portal CKAN da Prefeitura do Recife. |
 | `source_dataset_title` | `varchar` | Linhagem: título do dataset anual de origem no Portal CKAN. |
 | `ingested_at` | `timestamp` | Linhagem: carimbo UTC do momento em que o dlt gravou o lote na camada Bronze. |

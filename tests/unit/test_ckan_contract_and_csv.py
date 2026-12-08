@@ -81,3 +81,24 @@ def test_table_names_do_not_collide_for_long_similar_titles() -> None:
     )
 
     assert sanitize_table_name(r1) != sanitize_table_name(r2)
+
+
+def test_bronze_downloader_retries_transient_503_before_succeeding() -> None:
+    from pathlib import Path
+
+    from samu_platform.adapters.dlt_bronze import DltBronzeWriter
+
+    attempts = {"count": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        attempts["count"] += 1
+        if attempts["count"] == 1:
+            return httpx.Response(503, text="Service Unavailable")
+        return httpx.Response(200, text="col1;col2\na;b\n")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    writer = DltBronzeWriter(bronze_dir=Path("data/bronze"), max_retries=2, client=client)
+    content = writer._download_with_retry("https://dados.recife.pe.gov.br/test.csv")
+
+    assert attempts["count"] == 2
+    assert b"col1;col2" in content

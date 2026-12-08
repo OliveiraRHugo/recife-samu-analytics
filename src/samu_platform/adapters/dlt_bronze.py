@@ -2,6 +2,7 @@ import csv
 import io
 import json
 import re
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
@@ -48,20 +49,48 @@ def sanitize_table_name(resource: SamuResource) -> str:
 
 
 class DltBronzeWriter:
-    def __init__(self, bronze_dir: Path, timeout_seconds: float = 120.0) -> None:
+    def __init__(
+        self,
+        bronze_dir: Path,
+        timeout_seconds: float = 120.0,
+        max_retries: int = 3,
+        client: httpx.Client | None = None,
+    ) -> None:
         self._bronze_dir = bronze_dir
         self._timeout = timeout_seconds
+        self._max_retries = max_retries
+        self._client = client
+
+    def _download_with_retry(self, url: str) -> bytes:
+        last_error: Exception | None = None
+        for attempt in range(1, self._max_retries + 1):
+            try:
+                if self._client is not None:
+                    resp = self._client.get(url, timeout=self._timeout)
+                else:
+                    with httpx.Client(timeout=self._timeout, follow_redirects=True) as client:
+                        resp = client.get(url)
+                if resp.status_code >= 500:
+                    raise httpx.HTTPStatusError(
+                        f"Erro transitório HTTP {resp.status_code}",
+                        request=resp.request,
+                        response=resp,
+                    )
+                resp.raise_for_status()
+                return bytes(resp.content)
+            except (httpx.TimeoutException, httpx.HTTPStatusError, httpx.RequestError) as exc:
+                last_error = exc
+                if attempt < self._max_retries:
+                    time.sleep(0.5 * attempt)
+        raise BronzeIngestionError(
+            f"Falha ao baixar {url} após {self._max_retries} tentativas: {last_error}"
+        )
 
     def write_resource(self, resource: SamuResource) -> int:
         self._bronze_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            with httpx.Client(timeout=self._timeout, follow_redirects=True) as client:
-                resp = client.get(resource.url)
-                resp.raise_for_status()
-        except httpx.HTTPError as exc:
-            raise BronzeIngestionError(f"Erro ao baixar {resource.url}: {exc}") from exc
+        raw_bytes = self._download_with_retry(resource.url)
 
-        text = decode_bytes_resilient(resp.content)
+        text = decode_bytes_resilient(raw_bytes)
         if resource.resource_format == "CSV":
             rows = parse_csv_rows(text)
         else:
