@@ -1,6 +1,6 @@
 # Catálogo de Dados — Plataforma SAMU-192 Recife
 
-- **Gerado automaticamente em:** 2026-12-08 15:18 UTC
+- **Gerado automaticamente em:** 2026-12-08 15:29 UTC
 - **Owner:** Analytics Engineering & Data Governance
 - **SLA (RNF-04):** Mensal (último dia do mês, 00:00 UTC, idempotente/no-op)
 - **Recursos monitorados na Bronze (CKAN):** 20

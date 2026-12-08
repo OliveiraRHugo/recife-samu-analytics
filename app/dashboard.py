@@ -509,6 +509,15 @@ with tab_gov:
             "originais rastreáveis na Silver/Gold para transparência com a Secretaria de Saúde."
         )
 
+        st.subheader("Papéis de Governança (DAMA-DMBOK)")
+        if "governance_roles" in meta:
+            st.dataframe(meta["governance_roles"], use_container_width=True, hide_index=True)
+
+        st.subheader("Conformidade Legal e Regulatória")
+        if "legal_framework" in meta:
+            st.dataframe(meta["legal_framework"], use_container_width=True, hide_index=True)
+
+        st.subheader("Dicionário de Dados e Contratos por Modelo")
         for model in meta["models"]:
             with st.expander(f"📦 {model['name']} — camada {model['layer']}", expanded=False):
                 status = "Ativo (enforced: true)" if model["contract_enforced"] else "Inativo"
