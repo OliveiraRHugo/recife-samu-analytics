@@ -175,7 +175,8 @@ def cluster_neighborhoods(
     agg["pct_idosos"] = (agg["chamados_idosos"] / agg["total_ocorrencias"] * 100.0).round(1)
     agg["pct_externas"] = (agg["chamados_externas"] / agg["total_ocorrencias"] * 100.0).round(1)
 
-    outliers = pd.DataFrame()
+    out_cols = ["bairro", "total_ocorrencias", "pct_idosos", "pct_externas"]
+    outliers = pd.DataFrame(columns=out_cols)
     work = agg.copy()
     if exclude_outliers and len(work) >= 10:
         q1 = float(work["total_ocorrencias"].quantile(0.25))
@@ -217,5 +218,5 @@ def cluster_neighborhoods(
     ]
     return ClusterResult(
         clustered=work[cols].sort_values("total_ocorrencias", ascending=False),
-        outliers=outliers[["bairro", "total_ocorrencias", "pct_idosos", "pct_externas"]],
+        outliers=outliers[out_cols],
     )
