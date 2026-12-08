@@ -1,0 +1,121 @@
+import json
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class ColumnCatalogEntry:
+    name: str
+    data_type: str
+    description: str
+
+
+@dataclass(frozen=True)
+class ModelCatalogEntry:
+    name: str
+    layer: str
+    description: str
+    contract_enforced: bool
+    pii_policy: str
+    depends_on: list[str]
+    columns: list[ColumnCatalogEntry]
+
+
+def extract_dbt_catalog(manifest_path: Path) -> list[ModelCatalogEntry]:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    nodes = manifest.get("nodes", {})
+    entries: list[ModelCatalogEntry] = []
+
+    for node in nodes.values():
+        if node.get("resource_type") != "model":
+            continue
+        fqn = node.get("fqn", [])
+        layer = fqn[1] if len(fqn) > 1 else "unknown"
+        config = node.get("config", {})
+        contract = config.get("contract", {})
+        enforced = bool(contract.get("enforced", False))
+
+        raw_cols = node.get("columns", {})
+        columns = [
+            ColumnCatalogEntry(
+                name=str(col_name),
+                data_type=str(col_meta.get("data_type") or "inferred"),
+                description=str(col_meta.get("description") or "-"),
+            )
+            for col_name, col_meta in raw_cols.items()
+        ]
+        depends = [str(dep).split(".")[-1] for dep in node.get("depends_on", {}).get("nodes", [])]
+
+        entries.append(
+            ModelCatalogEntry(
+                name=str(node["name"]),
+                layer=str(layer),
+                description=str(node.get("description") or ""),
+                contract_enforced=enforced,
+                pii_policy="Sem PII direta (endereco removido na camada Silver - LGPD)",
+                depends_on=depends,
+                columns=columns,
+            )
+        )
+
+    return sorted(entries, key=lambda item: (item.layer, item.name))
+
+
+def render_markdown_catalog(models: list[ModelCatalogEntry], bronze_count: int) -> str:
+    generated_at = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    lines = [
+        "# Catálogo de Dados — Plataforma SAMU-192 Recife",
+        "",
+        f"- **Gerado automaticamente em:** {generated_at}",
+        "- **Owner:** Analytics Engineering & Data Governance",
+        "- **SLA de Verificação (RNF-04):** Mensal (dia 1º às 00:00 UTC, idempotente/no-op)",
+        f"- **Recursos monitorados na Bronze (CKAN):** {bronze_count}",
+        "- **Privacidade (LGPD):** Coluna `endereco` excluída na camada Silver.",
+        "",
+    ]
+
+    for model in models:
+        status = "Ativo (`enforced: true`)" if model.contract_enforced else "Inativo"
+        lineage = ", ".join(model.depends_on) if model.depends_on else "Bronze Parquet (`dlt`)"
+        lines.extend(
+            [
+                f"## `{model.name}` (Camada `{model.layer}`)",
+                "",
+                f"- **Descrição:** {model.description or 'Não informada'}",
+                f"- **Data Contract:** {status}",
+                f"- **Linhagem (Upstream):** {lineage}",
+                f"- **Política PII:** {model.pii_policy}",
+                "",
+                "| Coluna | Tipo Contratado | Descrição |",
+                "| :--- | :--- | :--- |",
+            ]
+        )
+        for col in model.columns:
+            lines.append(f"| `{col.name}` | `{col.data_type}` | {col.description} |")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def export_governance_catalog(
+    manifest_path: Path,
+    state_file: Path,
+    output_md: Path,
+    output_json: Path,
+) -> int:
+    models = extract_dbt_catalog(manifest_path)
+    bronze_count = 0
+    if state_file.exists():
+        bronze_count = len(json.loads(state_file.read_text(encoding="utf-8")))
+
+    output_md.parent.mkdir(parents=True, exist_ok=True)
+    output_md.write_text(render_markdown_catalog(models, bronze_count), encoding="utf-8")
+
+    payload = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "bronze_resources_tracked": bronze_count,
+        "models": [asdict(m) for m in models],
+    }
+    output_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return len(models)

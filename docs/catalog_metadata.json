@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-08T14:34:56.310670+00:00",
+  "bronze_resources_tracked": 20,
+  "models": [
+    {
+      "name": "mart_samu_desfecho_tipo",
+      "layer": "gold",
+      "description": "Distribuição mensal por tipo de ocorrência, desfecho e sexo.",
+      "contract_enforced": true,
+      "pii_policy": "Sem PII direta (endereco removido na camada Silver - LGPD)",
+      "depends_on": [
+        "stg_samu_ocorrencias"
+      ],
+      "columns": [
+        {
+          "name": "mes_referencia",
+          "data_type": "date",
+          "description": "-"
+        },
+        {
+          "name": "tipo_ocorrencia",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "motivo_desfecho",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "sexo",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "total_ocorrencias",
+          "data_type": "bigint",
+          "description": "-"
+        }
+      ]
+    },
+    {
+      "name": "mart_samu_mensal_bairro",
+      "layer": "gold",
+      "description": "Visão executiva mensal de ocorrências por município e bairro.",
+      "contract_enforced": true,
+      "pii_policy": "Sem PII direta (endereco removido na camada Silver - LGPD)",
+      "depends_on": [
+        "stg_samu_ocorrencias"
+      ],
+      "columns": [
+        {
+          "name": "mes_referencia",
+          "data_type": "date",
+          "description": "-"
+        },
+        {
+          "name": "municipio",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "bairro",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "total_ocorrencias",
+          "data_type": "bigint",
+          "description": "-"
+        },
+        {
+          "name": "idade_media_anos",
+          "data_type": "double",
+          "description": "-"
+        }
+      ]
+    },
+    {
+      "name": "stg_samu_ocorrencias",
+      "layer": "silver",
+      "description": "Camada Silver padronizada de ocorrências do SAMU-192 Recife (sem PII de endereço).",
+      "contract_enforced": true,
+      "pii_policy": "Sem PII direta (endereco removido na camada Silver - LGPD)",
+      "depends_on": [],
+      "columns": [
+        {
+          "name": "ocorrencia_sk",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "data_ocorrencia",
+          "data_type": "date",
+          "description": "-"
+        },
+        {
+          "name": "mes_referencia",
+          "data_type": "date",
+          "description": "-"
+        },
+        {
+          "name": "hora_minuto",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "municipio",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "bairro",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "origem_chamado",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "tipo_ocorrencia",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "subtipo_ocorrencia",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "sexo",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "idade_anos",
+          "data_type": "integer",
+          "description": "-"
+        },
+        {
+          "name": "motivo_finalizacao",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "motivo_desfecho",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "source_resource_id",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "source_dataset_title",
+          "data_type": "varchar",
+          "description": "-"
+        },
+        {
+          "name": "ingested_at",
+          "data_type": "timestamp",
+          "description": "-"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+services:
+  airflow:
+    build: .
+    container_name: samu-recife-airflow
+    command: standalone
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_FOLDER: "/opt/airflow/dags"
+      PYTHONPATH: "/opt/airflow/src"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./dbt_samu:/opt/airflow/dbt_samu
+      - ./data:/opt/airflow/data
+      - ./docs:/opt/airflow/docs
