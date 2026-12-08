@@ -1,5 +1,7 @@
 # 🚑 Plataforma Analítica e de Governança de Dados — SAMU-192 Recife (RMR)
 
+<a href="https://github.com/OliveiraRHugo/recife-samu-analytics/actions/workflows/ci.yml"><img src="https://github.com/OliveiraRHugo/recife-samu-analytics/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+
 > **Resumo em 1 clique:** Análise ponta a ponta de **1.727.153 chamados do SAMU-192 (2016–2026)** da Central de Regulação do Recife e 17 municípios da Região Metropolitana, unindo **Analytics Engineering**, **Data Quality**, **Governança (DAMA-DMBOK + LGPD/ECA)** e **Modelagem Preditiva**.
 
 ---
