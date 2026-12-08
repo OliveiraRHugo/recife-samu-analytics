@@ -1,7 +1,74 @@
 {
-  "generated_at": "2026-12-08T14:40:54.797689+00:00",
+  "generated_at": "2026-12-08T15:18:55.086700+00:00",
   "bronze_resources_tracked": 20,
   "models": [
+    {
+      "name": "mart_samu_analitico",
+      "layer": "gold",
+      "description": "Mart Gold multidimensional para filtros cruzados, faixa etária, clusters e exportação.",
+      "contract_enforced": true,
+      "pii_policy": "Sem PII direta (endereco removido na camada Silver - LGPD)",
+      "depends_on": [
+        "stg_samu_ocorrencias"
+      ],
+      "columns": [
+        {
+          "name": "ano",
+          "data_type": "integer",
+          "description": "Ano civil extraído da data da ocorrência (ex.: 2016 a 2026)."
+        },
+        {
+          "name": "mes_referencia",
+          "data_type": "date",
+          "description": "Mês de referência (YYYY-MM-01) para séries temporais e projeções."
+        },
+        {
+          "name": "municipio",
+          "data_type": "varchar",
+          "description": "Município de atendimento padronizado."
+        },
+        {
+          "name": "bairro",
+          "data_type": "varchar",
+          "description": "Bairro de atendimento padronizado (sem endereço completo — LGPD)."
+        },
+        {
+          "name": "tipo_ocorrencia",
+          "data_type": "varchar",
+          "description": "Categoria do chamado (nota DQ: nomes históricos como EXTERNA/CAUSAS EXTERNAS preservados da origem)."
+        },
+        {
+          "name": "faixa_etaria",
+          "data_type": "varchar",
+          "description": "Faixa etária derivada: 00-17 ANOS, 18-29 ANOS, 30-44 ANOS, 45-59 ANOS, 60+ ANOS ou NAO INFORMADO."
+        },
+        {
+          "name": "sexo",
+          "data_type": "varchar",
+          "description": "Sexo padronizado: MASCULINO, FEMININO ou NAO INFORMADO."
+        },
+        {
+          "name": "motivo_desfecho",
+          "data_type": "varchar",
+          "description": "Desfecho final do atendimento registrado na central."
+        },
+        {
+          "name": "total_ocorrencias",
+          "data_type": "bigint",
+          "description": "Contagem aditiva de chamados no grão multidimensional."
+        },
+        {
+          "name": "soma_idades",
+          "data_type": "bigint",
+          "description": "Soma das idades válidas (usada para cálculo exato de média ponderada no BI)."
+        },
+        {
+          "name": "qtd_idades_validas",
+          "data_type": "bigint",
+          "description": "Quantidade de registros com idade válida entre 0 e 120 anos."
+        }
+      ]
+    },
     {
       "name": "mart_samu_desfecho_tipo",
       "layer": "gold",
@@ -15,27 +82,27 @@
         {
           "name": "mes_referencia",
           "data_type": "date",
-          "description": "-"
+          "description": "Mês de referência da agregação (YYYY-MM-01)."
         },
         {
           "name": "tipo_ocorrencia",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Categoria clínica/traumática do chamado."
         },
         {
           "name": "motivo_desfecho",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Desfecho operacional do atendimento."
         },
         {
           "name": "sexo",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Sexo padronizado (MASCULINO, FEMININO ou NAO INFORMADO)."
         },
         {
           "name": "total_ocorrencias",
           "data_type": "bigint",
-          "description": "-"
+          "description": "Quantidade de chamados na combinação mês × tipo × desfecho × sexo."
         }
       ]
     },
@@ -52,27 +119,27 @@
         {
           "name": "mes_referencia",
           "data_type": "date",
-          "description": "-"
+          "description": "Mês de referência da agregação (YYYY-MM-01)."
         },
         {
           "name": "municipio",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Município de atendimento padronizado em maiúsculas."
         },
         {
           "name": "bairro",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Bairro de atendimento padronizado em maiúsculas."
         },
         {
           "name": "total_ocorrencias",
           "data_type": "bigint",
-          "description": "-"
+          "description": "Quantidade total de chamados registrados no mês/bairro."
         },
         {
           "name": "idade_media_anos",
           "data_type": "double",
-          "description": "-"
+          "description": "Média aritmética das idades válidas (0 a 120 anos) no agrupamento."
         }
       ]
     },
@@ -87,82 +154,82 @@
         {
           "name": "ocorrencia_sk",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Chave substituta MD5 gerada a partir de recurso, data, hora, bairro, tipo, subtipo e idade."
         },
         {
           "name": "data_ocorrencia",
           "data_type": "date",
-          "description": "-"
+          "description": "Data oficial do chamado convertida com TRY_CAST (linhas sem data válida são descartadas)."
         },
         {
           "name": "mes_referencia",
           "data_type": "date",
-          "description": "-"
+          "description": "Primeiro dia do mês da ocorrência (YYYY-MM-01) para agregações temporais."
         },
         {
           "name": "hora_minuto",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Horário do chamado no formato HH:MM (pode ser nulo quando ausente na origem)."
         },
         {
           "name": "municipio",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Município padronizado em maiúsculas; valores ausentes recebem 'NAO INFORMADO'."
         },
         {
           "name": "bairro",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Bairro padronizado em maiúsculas (granularidade máxima preservada pela política LGPD)."
         },
         {
           "name": "origem_chamado",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Canal/origem da solicitação (ex.: TELEFONE 192, RESIDENCIA, VIA PUBLICA)."
         },
         {
           "name": "tipo_ocorrencia",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Categoria clínica ou traumática principal (ex.: CARDIOLOGICA, CAUSAS EXTERNAS, RESPIRATORIA)."
         },
         {
           "name": "subtipo_ocorrencia",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Subcategoria detalhada da ocorrência conforme classificação médica do SAMU."
         },
         {
           "name": "sexo",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Sexo padronizado do paciente. Valores permitidos: MASCULINO, FEMININO, NAO INFORMADO."
         },
         {
           "name": "idade_anos",
           "data_type": "integer",
-          "description": "-"
+          "description": "Idade validada entre 0 e 120 anos (valores fora da faixa são convertidos para NULL)."
         },
         {
           "name": "motivo_finalizacao",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Motivo operacional de encerramento do chamado na central de regulação."
         },
         {
           "name": "motivo_desfecho",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Desfecho clínico/operacional (ex.: REMOCAO, ORIENTACAO, CANCELADO, OBITO)."
         },
         {
           "name": "source_resource_id",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Linhagem: UUID do recurso CSV original no Portal CKAN da Prefeitura do Recife."
         },
         {
           "name": "source_dataset_title",
           "data_type": "varchar",
-          "description": "-"
+          "description": "Linhagem: título do dataset anual de origem no Portal CKAN."
         },
         {
           "name": "ingested_at",
           "data_type": "timestamp",
-          "description": "-"
+          "description": "Linhagem: carimbo UTC do momento em que o dlt gravou o lote na camada Bronze."
         }
       ]
     }

@@ -9,40 +9,50 @@ models:
     columns:
       - name: ocorrencia_sk
         data_type: varchar
+        description: "Chave substituta MD5 gerada a partir de recurso, data, hora, bairro, tipo, subtipo e idade."
         tests:
           - not_null
       - name: data_ocorrencia
         data_type: date
+        description: "Data oficial do chamado convertida com TRY_CAST (linhas sem data válida são descartadas)."
         tests:
           - not_null
       - name: mes_referencia
         data_type: date
+        description: "Primeiro dia do mês da ocorrência (YYYY-MM-01) para agregações temporais."
         tests:
           - not_null
       - name: hora_minuto
         data_type: varchar
+        description: "Horário do chamado no formato HH:MM (pode ser nulo quando ausente na origem)."
       - name: municipio
         data_type: varchar
+        description: "Município padronizado em maiúsculas; valores ausentes recebem 'NAO INFORMADO'."
         tests:
           - not_null
       - name: bairro
         data_type: varchar
+        description: "Bairro padronizado em maiúsculas (granularidade máxima preservada pela política LGPD)."
         tests:
           - not_null
       - name: origem_chamado
         data_type: varchar
+        description: "Canal/origem da solicitação (ex.: TELEFONE 192, RESIDENCIA, VIA PUBLICA)."
         tests:
           - not_null
       - name: tipo_ocorrencia
         data_type: varchar
+        description: "Categoria clínica ou traumática principal (ex.: CARDIOLOGICA, CAUSAS EXTERNAS, RESPIRATORIA)."
         tests:
           - not_null
       - name: subtipo_ocorrencia
         data_type: varchar
+        description: "Subcategoria detalhada da ocorrência conforme classificação médica do SAMU."
         tests:
           - not_null
       - name: sexo
         data_type: varchar
+        description: "Sexo padronizado do paciente. Valores permitidos: MASCULINO, FEMININO, NAO INFORMADO."
         tests:
           - not_null
           - accepted_values:
@@ -50,21 +60,27 @@ models:
                 values: ["MASCULINO", "FEMININO", "NAO INFORMADO"]
       - name: idade_anos
         data_type: integer
+        description: "Idade validada entre 0 e 120 anos (valores fora da faixa são convertidos para NULL)."
       - name: motivo_finalizacao
         data_type: varchar
+        description: "Motivo operacional de encerramento do chamado na central de regulação."
         tests:
           - not_null
       - name: motivo_desfecho
         data_type: varchar
+        description: "Desfecho clínico/operacional (ex.: REMOCAO, ORIENTACAO, CANCELADO, OBITO)."
         tests:
           - not_null
       - name: source_resource_id
         data_type: varchar
+        description: "Linhagem: UUID do recurso CSV original no Portal CKAN da Prefeitura do Recife."
         tests:
           - not_null
       - name: source_dataset_title
         data_type: varchar
+        description: "Linhagem: título do dataset anual de origem no Portal CKAN."
         tests:
           - not_null
       - name: ingested_at
         data_type: timestamp
+        description: "Linhagem: carimbo UTC do momento em que o dlt gravou o lote na camada Bronze."
