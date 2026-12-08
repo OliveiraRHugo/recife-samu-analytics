@@ -37,7 +37,7 @@ def _should_run_transformations(ti: object) -> bool:
 with DAG(
     dag_id="samu_recife_monthly_governance_pipeline",
     description="RNF-04: Verificação mensal idempotente CKAN -> Bronze -> Silver/Gold -> Catálogo",
-    schedule="0 0 1 * *",
+    schedule="0 0 L * *",
     start_date=datetime(2026, 1, 1),
     catchup=False,
     max_active_runs=1,

@@ -41,6 +41,6 @@ def test_export_governance_catalog_generates_md_and_json(tmp_path: Path) -> None
 def test_airflow_dag_enforces_rnf04_monthly_schedule() -> None:
     dag_source = Path("dags/samu_monthly_pipeline.py").read_text(encoding="utf-8")
 
-    assert 'schedule="0 0 1 * *"' in dag_source
+    assert 'schedule="0 0 L * *"' in dag_source
     assert "catchup=False" in dag_source
     assert "ShortCircuitOperator" in dag_source

@@ -1,8 +1,8 @@
 # Catálogo de Dados — Plataforma SAMU-192 Recife
 
-- **Gerado automaticamente em:** 2026-12-08 14:34 UTC
+- **Gerado automaticamente em:** 2026-12-08 14:40 UTC
 - **Owner:** Analytics Engineering & Data Governance
-- **SLA de Verificação (RNF-04):** Mensal (dia 1º às 00:00 UTC, idempotente/no-op)
+- **SLA (RNF-04):** Mensal (último dia do mês, 00:00 UTC, idempotente/no-op)
 - **Recursos monitorados na Bronze (CKAN):** 20
 - **Privacidade (LGPD):** Coluna `endereco` excluída na camada Silver.
 

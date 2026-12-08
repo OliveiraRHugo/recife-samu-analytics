@@ -69,7 +69,7 @@ def render_markdown_catalog(models: list[ModelCatalogEntry], bronze_count: int) 
         "",
         f"- **Gerado automaticamente em:** {generated_at}",
         "- **Owner:** Analytics Engineering & Data Governance",
-        "- **SLA de Verificação (RNF-04):** Mensal (dia 1º às 00:00 UTC, idempotente/no-op)",
+        "- **SLA (RNF-04):** Mensal (último dia do mês, 00:00 UTC, idempotente/no-op)",
         f"- **Recursos monitorados na Bronze (CKAN):** {bronze_count}",
         "- **Privacidade (LGPD):** Coluna `endereco` excluída na camada Silver.",
         "",
@@ -117,5 +117,6 @@ def export_governance_catalog(
         "bronze_resources_tracked": bronze_count,
         "models": [asdict(m) for m in models],
     }
-    output_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    serialized = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+    output_json.write_text(serialized, encoding="utf-8")
     return len(models)
